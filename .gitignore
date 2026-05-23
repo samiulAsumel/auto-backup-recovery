@@ -1,0 +1,22 @@
+# Claude Code session data
+.claude/
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Editor artifacts
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Backup test artifacts
+/tmp/backup-restore-test/
+
+# Secrets — never commit
+*.key
+*.pem
+*.gpg
+secrets.conf

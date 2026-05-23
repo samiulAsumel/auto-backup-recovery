@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Production-grade automated backup system for RHEL 9 — daily database, file, and config backups with GPG encryption, remote upload, restore testing, and email alerts." />
+    <meta name="theme-color" content="#050408" />
+    <meta property="og:title" content="Automated Backup & Recovery System — RHEL 9 / Rocky Linux" />
+    <meta property="og:description" content="11 production Bash scripts. MySQL, PostgreSQL, MongoDB backups. GPG encryption. SSH/S3 remote storage. Weekly restore testing. Email/Slack alerts." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>Automated Backup & Recovery System</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/base16/monokai.min.css" integrity="sha512-R2V6+gFVA8gCRqQxPJDqfHNIibQaqNqvCJdGr6bB8tgV2MdxLu9MBsJWL0yXVSYRFNHFd6a3yNZ9YMzV8eag==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+
+    <div id="progress-bar" aria-hidden="true"></div>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <!-- ══════════════════════════ HEADER ══════════════════════════════════ -->
+    <header id="site-header">
+      <div class="header-brand">
+        <svg class="brand-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <rect x="3" y="9" width="14" height="9" rx="1.5" stroke="currentColor" stroke-width="1.4"/>
+          <path d="M7 9 V6.5 A3 3 0 0 1 13 6.5 V9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+          <circle cx="10" cy="13" r="1.2" fill="currentColor"/>
+          <line x1="10" y1="14.2" x2="10" y2="16" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">BACKUP<span class="brand-sep">/</span>SYS</span>
+      </div>
+
+      <nav class="header-nav" id="header-nav" aria-label="Main navigation">
+        <a class="nav-link" href="#quick-install">Install</a>
+        <a class="nav-link" href="#architecture">Architecture</a>
+        <a class="nav-link" href="#scripts">Scripts</a>
+        <a class="nav-link" href="#database">Databases</a>
+        <a class="nav-link" href="#encryption">Encryption</a>
+        <a class="nav-link" href="#notifications">Alerts</a>
+        <a class="nav-link" href="#pipeline">Pipeline</a>
+        <a class="nav-link" href="#playground">Playground</a>
+      </nav>
+
+      <div class="header-right">
+        <div class="header-status">
+          <span class="status-dot status-amber" aria-hidden="true"></span>
+          <span class="status-label">11 Scripts</span>
+        </div>
+        <a class="gh-btn" href="https://github.com/samiulAsumel/auto-backup-recovery" target="_blank" rel="noopener noreferrer" aria-label="View on GitHub">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.342-3.369-1.342-.454-1.155-1.11-1.462-1.11-1.462-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0 1 12 6.836a9.59 9.59 0 0 1 2.504.337c1.909-1.294 2.747-1.025 2.747-1.025.546 1.377.202 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.163 22 16.418 22 12c0-5.523-4.477-10-10-10z"/>
+          </svg>
+          GitHub
+        </a>
+        <button class="hamburger" id="hamburger" aria-label="Toggle navigation" aria-expanded="false" aria-controls="header-nav">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="mobile-nav-overlay" id="mobile-nav-overlay" aria-hidden="true">
+      <a class="mnav-link" href="#quick-install">Install</a>
+      <a class="mnav-link" href="#architecture">Architecture</a>
+      <a class="mnav-link" href="#scripts">Scripts</a>
+      <a class="mnav-link" href="#database">Databases</a>
+      <a class="mnav-link" href="#encryption">Encryption</a>
+      <a class="mnav-link" href="#notifications">Alerts</a>
+      <a class="mnav-link" href="#pipeline">Pipeline</a>
+      <a class="mnav-link" href="#playground">Playground</a>
+    </div>
+
+    <main id="main-content">
+
+    <!-- ══════════════════════════ HERO ════════════════════════════════════ -->
+    <section id="hero" aria-label="Hero">
+      <div class="hero-left">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot" aria-hidden="true"></span>
+          RHEL 9 · Rocky Linux · Ubuntu Server
+        </div>
+        <h1 class="hero-title">
+          Automated
+          <span class="hero-title-line2">Backup &amp; Recovery</span>
+        </h1>
+        <p class="hero-desc">
+          11 production Bash scripts. Daily database dumps, file archives, config snapshots.
+          GPG encrypted. SSH/S3 remote storage. Weekly restore tests.
+          <strong style="color:var(--amber)">Zero manual work.</strong>
+        </p>
+        <div class="hero-ctas">
+          <a href="#quick-install" class="cta-primary">
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a1 1 0 011 1v9.586l2.293-2.293a1 1 0 011.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 111.414-1.414L9 12.586V3a1 1 0 011-1z"/><path d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"/></svg>
+            Install in 60 seconds
+          </a>
+          <a href="#scripts" class="cta-secondary">View all 11 scripts</a>
+        </div>
+        <div class="hero-badges" role="list">
+          <span class="hero-badge" role="listitem"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>3 DB Engines</span>
+          <span class="hero-badge" role="listitem"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>GPG Encrypted</span>
+          <span class="hero-badge" role="listitem"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>SSH / S3 / FTP</span>
+          <span class="hero-badge" role="listitem"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>Weekly Restore Test</span>
+          <span class="hero-badge" role="listitem"><svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="4"/></svg>Email / Slack</span>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-terminal" role="region" aria-label="Live backup terminal">
+          <div class="term-titlebar">
+            <div class="term-dots" aria-hidden="true">
+              <span class="term-dot term-dot-r"></span>
+              <span class="term-dot term-dot-y"></span>
+              <span class="term-dot term-dot-g"></span>
+            </div>
+            <span class="term-title">backup_master.sh — running</span>
+          </div>
+          <div class="term-body" id="hero-term" aria-live="polite" aria-label="Backup log output"></div>
+        </div>
+
+        <div class="hero-vault-stats" role="list">
+          <div class="vault-stat" role="listitem">
+            <div class="vault-stat-val" id="stat-scripts">11</div>
+            <div class="vault-stat-label">Scripts</div>
+          </div>
+          <div class="vault-stat" role="listitem">
+            <div class="vault-stat-val">3</div>
+            <div class="vault-stat-label">DB Engines</div>
+          </div>
+          <div class="vault-stat" role="listitem">
+            <div class="vault-stat-val">100%</div>
+            <div class="vault-stat-label">Automated</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ STATS BAR ═══════════════════════════════ -->
+    <div id="stats-bar" role="region" aria-label="Project statistics">
+      <div class="stats-bar-inner">
+        <div class="stat-item"><div class="stat-num">11</div><div class="stat-label">Bash Scripts</div></div>
+        <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">DB Engines</div></div>
+        <div class="stat-item"><div class="stat-num">3</div><div class="stat-label">Remote Targets</div></div>
+        <div class="stat-item"><div class="stat-num">256</div><div class="stat-label">bit GPG AES</div></div>
+        <div class="stat-item"><div class="stat-num">7</div><div class="stat-label">Day Retention</div></div>
+        <div class="stat-item"><div class="stat-num">0</div><div class="stat-label">Manual Work</div></div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════ QUICK INSTALL ═══════════════════════════ -->
+    <section class="section" id="quick-install" aria-labelledby="install-heading">
+      <div class="section-inner">
+        <p class="section-label">Quick Start</p>
+        <h2 class="section-heading" id="install-heading">Up and running in 60 seconds</h2>
+        <p class="section-sub" style="margin-bottom:28px">Clone the repo, edit config.conf with your database credentials, then run the installer as root.</p>
+        <div class="install-row" style="margin-bottom:16px">
+          <span class="install-label">01 / CLONE</span>
+          <div class="install-cmd">
+            <code id="cmd-clone">git clone https://github.com/samiulAsumel/auto-backup-recovery.git</code>
+            <button class="copy-btn" data-copy="cmd-clone" aria-label="Copy clone command">COPY</button>
+          </div>
+        </div>
+        <div class="install-row" style="margin-bottom:16px">
+          <span class="install-label">02 / CONFIG</span>
+          <div class="install-cmd">
+            <code id="cmd-config">nano auto-backup-recovery/config.conf</code>
+            <button class="copy-btn" data-copy="cmd-config" aria-label="Copy config command">COPY</button>
+          </div>
+        </div>
+        <div class="install-row">
+          <span class="install-label">03 / INSTALL</span>
+          <div class="install-cmd">
+            <code id="cmd-install">sudo bash auto-backup-recovery/install.sh</code>
+            <button class="copy-btn" data-copy="cmd-install" aria-label="Copy install command">COPY</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ ARCHITECTURE ════════════════════════════ -->
+    <section class="section" id="architecture" aria-labelledby="arch-heading">
+      <div class="section-inner">
+        <p class="section-label">Architecture</p>
+        <h2 class="section-heading" id="arch-heading">10-step backup pipeline</h2>
+        <p class="section-sub">Every night at 02:00, the orchestrator runs 10 sequential steps — each with its own exit code, log line, and recovery path.</p>
+        <div class="arch-pipeline" role="list">
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">01</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="2" width="16" height="16" rx="2"/><path d="M6 10h8M10 6v8" stroke-linecap="round"/></svg>
+            </div>
+            <div class="arch-step-name">Acquire Lock</div>
+            <div class="arch-step-desc">Prevent concurrent runs via PID lock file</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">02</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2z"/><path d="M10 6v4l3 3" stroke-linecap="round"/></svg>
+            </div>
+            <div class="arch-step-name">Create Dir</div>
+            <div class="arch-step-desc">Timestamped /backup/YYYY-MM-DD_HH-MM/</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">03</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="5" rx="7" ry="2.5"/><path d="M3 5v10c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5V5"/><path d="M3 10c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5"/></svg>
+            </div>
+            <div class="arch-step-name">Dump DBs</div>
+            <div class="arch-step-desc">mysqldump / pg_dump / mongodump + gzip</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">04</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h12v12H4z"/><path d="M8 4v12M12 4v12M4 8h12M4 12h12" stroke-linecap="round"/></svg>
+            </div>
+            <div class="arch-step-name">Archive Files</div>
+            <div class="arch-step-desc">tar.gz each BACKUP_DIR with exclusions</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">05</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z"/></svg>
+            </div>
+            <div class="arch-step-name">Configs</div>
+            <div class="arch-step-desc">/etc/nginx, MySQL, SSH, cron archived</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">06</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2a4 4 0 014 4v3H6V6a4 4 0 014-4z"/><rect x="4" y="9" width="12" height="9" rx="1.5"/><circle cx="10" cy="13.5" r="1" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div class="arch-step-name">Verify</div>
+            <div class="arch-step-desc">SHA256 checksums + gzip -t integrity</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">07</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="9" width="14" height="9" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>
+            </div>
+            <div class="arch-step-name">Encrypt</div>
+            <div class="arch-step-desc">GPG AES-256 with recipient key</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">08</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l4 4 10-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="arch-step-name">Upload</div>
+            <div class="arch-step-desc">rsync SSH / aws s3 sync / FTP</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">09</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 7l-5 5-5-5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="10" r="8"/></svg>
+            </div>
+            <div class="arch-step-name">Cleanup</div>
+            <div class="arch-step-desc">Delete local/remote beyond retention</div>
+          </div>
+          <div class="arch-step pre-reveal" role="listitem">
+            <div class="arch-step-num">10</div>
+            <div class="arch-step-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h14M3 12h14M8 4l-4 12M12 4l4 12"/></svg>
+            </div>
+            <div class="arch-step-name">Notify</div>
+            <div class="arch-step-desc">HTML email + Slack webhook report</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ SCRIPTS EXPLORER ════════════════════════ -->
+    <section class="section" id="scripts" aria-labelledby="scripts-heading">
+      <div class="section-inner">
+        <p class="section-label">Script Reference</p>
+        <h2 class="section-heading" id="scripts-heading">All 11 scripts — source included</h2>
+        <p class="section-sub">Browse every file in the system. Each script is independently executable for testing individual modules.</p>
+        <div class="scripts-layout">
+          <div class="scripts-sidebar">
+            <div class="scripts-search-wrap">
+              <input type="search" class="scripts-search" id="scripts-search"
+                     placeholder="⌘K Search scripts…" aria-label="Search scripts"
+                     autocomplete="off" spellcheck="false" />
+            </div>
+            <ul class="script-nav-list" id="script-nav-list" role="list" aria-label="Script list"></ul>
+          </div>
+          <div class="scripts-content" id="scripts-content"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ DATABASE ════════════════════════════════ -->
+    <section class="section" id="database" aria-labelledby="db-heading">
+      <div class="section-inner">
+        <p class="section-label">Database Support</p>
+        <h2 class="section-heading" id="db-heading">MySQL · PostgreSQL · MongoDB</h2>
+        <p class="section-sub">One config change switches between all three engines. Backs up specific databases or ALL with a single setting.</p>
+        <div class="db-tabs" role="tablist" aria-label="Database engine tabs">
+          <button class="db-tab active" role="tab" aria-selected="true" aria-controls="db-mysql" data-db="mysql">MySQL</button>
+          <button class="db-tab" role="tab" aria-selected="false" aria-controls="db-postgres" data-db="postgres">PostgreSQL</button>
+          <button class="db-tab" role="tab" aria-selected="false" aria-controls="db-mongodb" data-db="mongodb">MongoDB</button>
+        </div>
+
+        <div class="db-panel active" id="db-mysql" role="tabpanel">
+          <div class="db-info-col">
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2l1.5 3h3l-2.5 2 1 3L10 8.5 7 10l1-3L5.5 5h3z"/></svg>
+              </div>
+              <div><div class="db-feature-title">Consistent Snapshots</div><div class="db-feature-desc">--single-transaction ensures InnoDB consistency without locking tables.</div></div>
+            </div>
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="5" rx="7" ry="2.5"/><path d="M3 5v10c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5V5"/><path d="M3 10c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5"/></svg>
+              </div>
+              <div><div class="db-feature-title">Multi-DB or ALL</div><div class="db-feature-desc">DB_NAMES="production staging" or DB_NAMES="ALL" to back up every non-system database.</div></div>
+            </div>
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 10h10M10 5v10" stroke-linecap="round"/></svg>
+              </div>
+              <div><div class="db-feature-title">Routines &amp; Triggers</div><div class="db-feature-desc">--routines --triggers --events included. --set-gtid-purged=OFF for replica safety.</div></div>
+            </div>
+          </div>
+          <div class="script-code-wrap">
+            <button class="script-code-copy" data-copy="db-cmd-mysql" aria-label="Copy MySQL command">COPY</button>
+            <pre><code class="language-bash" id="db-cmd-mysql">mysqldump \
+  -h localhost -P 3306 \
+  -u backup_user -p'secret' \
+  --single-transaction \
+  --routines \
+  --triggers \
+  --events \
+  --set-gtid-purged=OFF \
+  production \
+  | gzip -6 > mysql_production_2026-05-22_0200.sql.gz</code></pre>
+          </div>
+        </div>
+
+        <div class="db-panel" id="db-postgres" role="tabpanel">
+          <div class="db-info-col">
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="14" height="10" rx="1.5"/><path d="M7 5V3m6 2V3" stroke-linecap="round"/></svg>
+              </div>
+              <div><div class="db-feature-title">PGPASSWORD via env</div><div class="db-feature-desc">Password set via PGPASSWORD env var, never on the command line. Unset after use.</div></div>
+            </div>
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l4 4 10-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div><div class="db-feature-title">Portable dumps</div><div class="db-feature-desc">--no-owner --no-acl for portable restores across environments without privilege issues.</div></div>
+            </div>
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3" stroke-linecap="round"/></svg>
+              </div>
+              <div><div class="db-feature-title">ALL mode via psql</div><div class="db-feature-desc">Queries pg_database to list all non-template databases when DB_NAMES="ALL".</div></div>
+            </div>
+          </div>
+          <div class="script-code-wrap">
+            <button class="script-code-copy" data-copy="db-cmd-pg" aria-label="Copy PostgreSQL command">COPY</button>
+            <pre><code class="language-bash" id="db-cmd-pg">PGPASSWORD='secret' pg_dump \
+  -h localhost -p 5432 \
+  -U backup_user \
+  --format=plain \
+  --no-owner \
+  --no-acl \
+  production \
+  | gzip -6 > postgres_production_2026-05-22_0200.sql.gz</code></pre>
+          </div>
+        </div>
+
+        <div class="db-panel" id="db-mongodb" role="tabpanel">
+          <div class="db-info-col">
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2c0 0-4 3-4 8a4 4 0 008 0c0-5-4-8-4-8z"/></svg>
+              </div>
+              <div><div class="db-feature-title">BSON dump + archive</div><div class="db-feature-desc">mongodump outputs BSON, then re-archived to tar.gz. Restores with mongorestore directly.</div></div>
+            </div>
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="5" rx="7" ry="2.5"/><path d="M3 5v10c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5V5"/></svg>
+              </div>
+              <div><div class="db-feature-title">Single DB or ALL</div><div class="db-feature-desc">Omit --db to dump all databases, or specify per-database for targeted backups.</div></div>
+            </div>
+            <div class="db-feature">
+              <div class="db-feature-icon" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="9" width="14" height="9" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/></svg>
+              </div>
+              <div><div class="db-feature-title">Auth DB support</div><div class="db-feature-desc">Set DB_AUTH_DB in config for --authenticationDatabase when using non-admin auth DBs.</div></div>
+            </div>
+          </div>
+          <div class="script-code-wrap">
+            <button class="script-code-copy" data-copy="db-cmd-mongo" aria-label="Copy MongoDB command">COPY</button>
+            <pre><code class="language-bash" id="db-cmd-mongo">mongodump \
+  --host "localhost:27017" \
+  --username backup_user \
+  --password 'secret' \
+  --db production \
+  --out /tmp/mongodump_staging/
+
+tar -czf mongodb_production_2026-05-22_0200.tar.gz \
+  /tmp/mongodump_staging/</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ ENCRYPTION ══════════════════════════════ -->
+    <section class="section" id="encryption" aria-labelledby="enc-heading">
+      <div class="section-inner">
+        <p class="section-label">Security</p>
+        <h2 class="section-heading" id="enc-heading">GPG AES-256 encryption</h2>
+        <p class="section-sub">Every backup file is encrypted before leaving the server. Originals are only deleted after the encrypted file is verified to exist and have content.</p>
+        <div class="enc-flow" role="list">
+          <div class="enc-step pre-reveal" role="listitem">
+            <div class="enc-step-icon amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><ellipse cx="10" cy="5" rx="7" ry="2.5"/><path d="M3 5v10c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5V5"/><path d="M3 10c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5"/></svg>
+            </div>
+            <div class="enc-step-title">Backup Files</div>
+            <div class="enc-step-desc">All .gz archives from DB, files, configs modules</div>
+          </div>
+          <div class="enc-step pre-reveal" role="listitem">
+            <div class="enc-step-icon amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2l2 4h4l-3 3 1 4-4-2-4 2 1-4-3-3h4z"/></svg>
+            </div>
+            <div class="enc-step-title">SHA256 Verify</div>
+            <div class="enc-step-desc">Checksums written to manifest before encryption</div>
+          </div>
+          <div class="enc-step pre-reveal" role="listitem">
+            <div class="enc-step-icon indigo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="9" width="14" height="9" rx="1.5"/><path d="M7 9V6.5a3 3 0 016 0V9"/><circle cx="10" cy="14" r="1.2" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div class="enc-step-title">GPG Encrypt</div>
+            <div class="enc-step-desc">AES-256-CFB via recipient public key</div>
+          </div>
+          <div class="enc-step pre-reveal" role="listitem">
+            <div class="enc-step-icon indigo" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 2a4 4 0 014 4v3H6V6a4 4 0 014-4z"/><rect x="4" y="9" width="12" height="9" rx="1.5"/></svg>
+            </div>
+            <div class="enc-step-title">Output .gpg</div>
+            <div class="enc-step-desc">original.tar.gz → original.tar.gz.gpg</div>
+          </div>
+          <div class="enc-step pre-reveal" role="listitem">
+            <div class="enc-step-icon emerald" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l4 4 10-8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="enc-step-title">Verify Output</div>
+            <div class="enc-step-desc">Check .gpg file exists &amp; size > 0 before delete</div>
+          </div>
+          <div class="enc-step pre-reveal" role="listitem">
+            <div class="enc-step-icon emerald" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 7l-5 5-5-5" stroke-linecap="round"/><path d="M10 2v10"/></svg>
+            </div>
+            <div class="enc-step-title">Delete Original</div>
+            <div class="enc-step-desc">Only after verified — configurable via DELETE_AFTER_ENCRYPT</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ NOTIFICATIONS ════════════════════════════ -->
+    <section class="section" id="notifications" aria-labelledby="notif-heading">
+      <div class="section-inner">
+        <p class="section-label">Notifications</p>
+        <h2 class="section-heading" id="notif-heading">Morning email every day</h2>
+        <p class="section-sub">HTML email with duration, size, backup path, and failed modules. Slack webhook for DevOps teams. Respects NOTIFY_ON=success|failure|both.</p>
+        <div class="notif-layout">
+          <div class="notif-email-mock pre-reveal" role="region" aria-label="Example email notification">
+            <div class="email-header-bar">
+              <div class="email-subject">[BackupSys] Backup SUCCESS — prod-server-01 — 2026-05-22 02:00</div>
+              <div class="email-meta">From: backup-system@company.com · To: admin@company.com</div>
+            </div>
+            <div class="email-body">
+              <div class="email-metric-row">
+                <div class="email-metric">
+                  <div class="email-metric-val">4m 12s</div>
+                  <div class="email-metric-key">Duration</div>
+                </div>
+                <div class="email-metric">
+                  <div class="email-metric-val">2.4 GB</div>
+                  <div class="email-metric-key">Backup Size</div>
+                </div>
+                <div class="email-metric">
+                  <div class="email-metric-val" style="color:var(--emerald)">SUCCESS</div>
+                  <div class="email-metric-key">Status</div>
+                </div>
+              </div>
+              <div class="email-row"><span class="email-row-key">Server</span><span class="email-row-val">prod-server-01</span></div>
+              <div class="email-row"><span class="email-row-key">Timestamp</span><span class="email-row-val">2026-05-22 02:00:14</span></div>
+              <div class="email-row"><span class="email-row-key">Backup Dir</span><span class="email-row-val" style="color:var(--indigo)">/backup/2026-05-22_02-00/</span></div>
+              <div class="email-row"><span class="email-row-key">DB Engines</span><span class="email-row-val">mysql (production, staging)</span></div>
+              <div class="email-row"><span class="email-row-key">Remote</span><span class="email-row-val" style="color:var(--emerald)">rsync SSH — uploaded 2.4 GB in 38s</span></div>
+              <div class="email-row" style="border:none"><span class="email-row-key">Next Backup</span><span class="email-row-val">2026-05-23 02:00</span></div>
+            </div>
+          </div>
+
+          <div class="notif-channels pre-reveal">
+            <div class="notif-channel">
+              <div class="notif-channel-icon" style="background:var(--amber-soft); border:1px solid var(--amber-dim); color:var(--amber)" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M2 7l8 5 8-5" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <div class="notif-channel-name">Email (HTML)</div>
+                <div class="notif-channel-desc">mailx or sendmail · MIME HTML · inline metrics table</div>
+              </div>
+              <div class="notif-channel-status status-active">Active</div>
+            </div>
+            <div class="notif-channel">
+              <div class="notif-channel-icon" style="background:var(--indigo-soft); border:1px solid var(--indigo-dim); color:var(--indigo)" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="currentColor"><path d="M8.5 3a2.5 2.5 0 00-2.4 3.2L3 7.5a2 2 0 000 4h.5v4a1 1 0 001 1h11a1 1 0 001-1v-4H17a2 2 0 000-4l-3.1-1.3A2.5 2.5 0 008.5 3z"/></svg>
+              </div>
+              <div>
+                <div class="notif-channel-name">Slack Webhook</div>
+                <div class="notif-channel-desc">curl POST · emoji status · server + duration in message</div>
+              </div>
+              <div class="notif-channel-status status-config">Configure</div>
+            </div>
+            <div class="notif-channel">
+              <div class="notif-channel-icon" style="background:var(--emerald-soft); border:1px solid var(--emerald-dim); color:var(--emerald)" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 2v10m-5-5l5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 16h14" stroke-linecap="round"/></svg>
+              </div>
+              <div>
+                <div class="notif-channel-name">Restore Test Report</div>
+                <div class="notif-channel-desc">Weekly Sunday 03:00 · pass/fail + tables restored count</div>
+              </div>
+              <div class="notif-channel-status status-active">Weekly</div>
+            </div>
+            <div class="notif-channel">
+              <div class="notif-channel-icon" style="background:var(--red-soft); border:1px solid var(--red-dim); color:var(--red)" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 3v8m0 3v1" stroke-linecap="round"/><circle cx="10" cy="10" r="8"/></svg>
+              </div>
+              <div>
+                <div class="notif-channel-name">Failure Alerts</div>
+                <div class="notif-channel-desc">NOTIFY_ON=failure sends immediately on any module failure</div>
+              </div>
+              <div class="notif-channel-status" style="background:var(--red-soft);color:var(--red);border:1px solid var(--red-dim)">On Failure</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ SKILLS ══════════════════════════════════ -->
+    <section class="section" id="skills" aria-labelledby="skills-heading">
+      <div class="section-inner">
+        <p class="section-label">Technical Stack</p>
+        <h2 class="section-heading" id="skills-heading">Production-grade toolchain</h2>
+        <div class="skills-grid" id="skills-grid" role="list"></div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ PIPELINE ════════════════════════════════ -->
+    <section class="section" id="pipeline" aria-labelledby="pipeline-heading">
+      <div class="section-inner">
+        <p class="section-label">Execution Flow</p>
+        <h2 class="section-heading" id="pipeline-heading">Each module runs independently</h2>
+        <p class="section-sub">The orchestrator tracks each module's exit code. A single failure doesn't abort the run — everything continues, and the manifest records which steps succeeded.</p>
+        <div class="pipeline-track" id="pipeline-track" role="list" aria-label="Backup pipeline steps">
+          <div class="pipeline-track-fill" id="pipeline-fill" aria-hidden="true"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ PLAYGROUND ══════════════════════════════ -->
+    <section class="section" id="playground" aria-labelledby="pg-heading">
+      <div class="section-inner">
+        <p class="section-label">Interactive Demo</p>
+        <h2 class="section-heading" id="pg-heading">Simulate a backup run</h2>
+        <p class="section-sub">Run any scenario to see realistic backup log output — including failures, encrypted uploads, and restore test results.</p>
+        <div class="playground-layout">
+          <div class="pg-controls">
+            <div>
+              <div class="pg-label">DB Engine</div>
+              <select class="pg-select" id="pg-db-select" aria-label="Select database engine">
+                <option value="mysql">MySQL</option>
+                <option value="postgres">PostgreSQL</option>
+                <option value="mongodb">MongoDB</option>
+              </select>
+            </div>
+            <div>
+              <div class="pg-label">Remote Target</div>
+              <select class="pg-select" id="pg-remote-select" aria-label="Select remote storage">
+                <option value="ssh">SSH / rsync</option>
+                <option value="s3">AWS S3</option>
+                <option value="ftp">FTP</option>
+                <option value="none">Local only</option>
+              </select>
+            </div>
+            <div>
+              <div class="pg-label">Scenario</div>
+              <div class="pg-scenario-chips" role="radiogroup" aria-label="Backup scenario">
+                <button class="pg-chip active" data-scenario="success" role="radio" aria-checked="true">Full backup — success</button>
+                <button class="pg-chip" data-scenario="db-fail" role="radio" aria-checked="false">DB connection failure</button>
+                <button class="pg-chip" data-scenario="encrypt" role="radio" aria-checked="false">Backup + GPG encrypt</button>
+                <button class="pg-chip" data-scenario="restore" role="radio" aria-checked="false">Weekly restore test</button>
+                <button class="pg-chip" data-scenario="remote-fail" role="radio" aria-checked="false">Remote upload timeout</button>
+              </div>
+            </div>
+            <button class="pg-run-btn" id="pg-run-btn" aria-label="Run backup simulation">▶ RUN SIMULATION</button>
+          </div>
+
+          <div class="pg-terminal" role="region" aria-label="Simulation output">
+            <div class="pg-titlebar">
+              <div class="pg-titlebar-left">
+                <div class="term-dots" aria-hidden="true">
+                  <span class="term-dot term-dot-r"></span>
+                  <span class="term-dot term-dot-y"></span>
+                  <span class="term-dot term-dot-g"></span>
+                </div>
+                <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-muted)">backup_master.sh</span>
+              </div>
+              <span class="pg-status-badge pg-status-idle" id="pg-status-badge">IDLE</span>
+            </div>
+            <div class="pg-body" id="pg-body" aria-live="polite" aria-label="Simulation log"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    </main>
+
+    <!-- ══════════════════════════ FOOTER ══════════════════════════════════ -->
+    <footer id="site-footer">
+      <div class="footer-inner">
+        <div class="footer-brand">BACKUP<span>/</span>SYS · auto-backup-recovery v1.0.0</div>
+        <div class="footer-links">
+          <a class="footer-link" href="https://github.com/samiulAsumel/auto-backup-recovery" target="_blank" rel="noopener noreferrer">GitHub</a>
+          <a class="footer-link" href="#quick-install">Install</a>
+          <a class="footer-link" href="#scripts">Scripts</a>
+        </div>
+        <div class="footer-copy">RHEL 9 · Rocky Linux · Ubuntu Server · Bash + GPG + rsync</div>
+      </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js" integrity="sha512-D9gUyxqja7hBtkWpPWGt9wfbfaMGVt9gnyCvYa+jojwwPHLCzUm5i8rpk7vD7wNee9bA35eYIjobYPaQuKS1MQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="scripts-data.js"></script>
+    <script src="main.js"></script>
+    <script src="playground.js"></script>
+  </body>
+</html>
