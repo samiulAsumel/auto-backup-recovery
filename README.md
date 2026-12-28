@@ -312,3 +312,7 @@ MIT — free for commercial and personal use.
 ---
 
 *Built by [Samiul Alam](https://github.com/samiulAsumel) · Part of the Linux Job-Ready DevOps Portfolio Series*
+
+## Author
+
+Designed & developed by [samiulAsumel](https://github.com/samiulAsumel) · Built with Claude Code
